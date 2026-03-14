@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafetyGuard AI | Advanced Child Protection System</title>
+    <meta name="description"
+        content="AI-powered child mobile safety system with real-time threat detection, parent alerts, and advanced analytics.">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Outfit:wght@700;800;900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        @media (max-width: 1100px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .simulator-section {
+                display: none;
+            }
+        }
+
+        .explainer-panel {
+            background: rgba(99, 102, 241, 0.06);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 1.25rem;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            animation: slideUp 0.4s ease-out;
+        }
+
+        .confidence-bar-wrap {
+            margin-top: 1rem;
+        }
+
+        .confidence-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-bottom: 0.4rem;
+            font-weight: 600;
+        }
+
+        .drop-zone {
+            border: 2px dashed var(--glass-border);
+            border-radius: 1.5rem;
+            padding: 3rem;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .drop-zone:hover,
+        .drop-zone.drag-over {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.05);
+        }
+
+        .live-feed-container {
+            max-height: 280px;
+            overflow-y: auto;
+        }
+
+        .live-feed-container::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .live-feed-container::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .live-feed-container::-webkit-scrollbar-thumb {
+            background: var(--glass-border);
+            border-radius: 2px;
+        }
+
+        .scan-animation {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            background: var(--success);
+            border-radius: 50%;
+            margin-left: 0.5rem;
+            animation: blink 1.2s ease-in-out infinite;
+        }
+
+        .bulk-result-row {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.7rem 0.85rem;
+            border-radius: 0.75rem;
+            border: 1px solid var(--glass-border);
+            margin-bottom: 0.5rem;
+            font-size: 0.82rem;
+            transition: var(--transition);
+        }
+
+        .bulk-result-row:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- ===== SIDEBAR ===== -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-circle">🛡️</div>
+            <div>
+                <div class="sidebar-title">SafetyGuard AI</div>
+                <div class="sidebar-subtitle">v3.0 Advanced</div>
+            </div>
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a href="/" class="nav-link active">
+                    <span class="nav-icon">🔍</span>
+                    <span>Safety Scanner</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/dashboard" class="nav-link">
+                    <span class="nav-icon">📊</span>
+                    <span>Parent Dashboard</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/dashboard#alerts" class="nav-link" id="nav-alerts-link">
+                    <span class="nav-icon">🚨</span>
+                    <span>Active Alerts</span>
+                    <span class="nav-badge" id="sidebar-alert-count" style="display:none">0</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/dashboard#history" class="nav-link">
+                    <span class="nav-icon">🕒</span>
+                    <span>Audit Logs</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/dashboard#settings" class="nav-link">
+                    <span class="nav-icon">⚙️</span>
+                    <span>Settings</span>
+                </a>
+            </li>
+        </ul>
+        <div class="sidebar-footer">
+            <p style="margin-bottom:0.4rem"><span class="status-dot"></span>System: <span
+                    style="color:var(--success);font-weight:700">Operational</span></p>
+            <p>Intelligence Core: v3.0</p>
+            <p style="margin-top:0.4rem;color:var(--text-muted)">AI + Keyword + Sentiment</p>
+        </div>
+    </div>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="main-wrapper">
+        <header class="top-bar">
+            <div class="page-title">
+                <h1>⚡ AI Safety Scanner</h1>
+                <p>Real-time heuristic & machine learning message inspection</p>
+            </div>
+            <div class="top-actions">
+                <div class="search-bar">
+                    <span>🔎</span>
+                    <input type="text" id="quickSearch" placeholder="Quick search history..."
+                        onkeyup="quickSearchHistory(this.value)">
+                </div>
+                <div style="position:relative">
+                    <div class="notif-bell" id="notifBell" onclick="toggleNotifDropdown()">
+                        🔔
+                        <span class="notif-count" id="notifCount" style="display:none">0</span>
+                    </div>
+                    <div class="notif-dropdown" id="notifDropdown" style="display:none">
+                        <div class="notif-header">
+                            <span>Notifications</span>
+                            <span style="font-size:0.75rem;color:var(--text-muted);cursor:pointer"
+                                onclick="clearNotifications()">Clear all</span>
+                        </div>
+                        <div id="notifList">
+                            <div style="padding:2rem;text-align:center;color:var(--text-muted);font-size:0.85rem">No new
+                                notifications</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Toggle theme">🌙</div>
+                <div
+                    style="background:rgba(16,185,129,0.1);color:var(--success);padding:0.45rem 0.9rem;border-radius:2rem;font-size:0.78rem;font-weight:700;border:1px solid rgba(16,185,129,0.2)">
+                    ● AI Core Active
+                </div>
+            </div>
+        </header>
+
+        <div class="content-grid">
+            <!-- ===== LEFT: SCANNER ===== -->
+            <div>
+                <div class="glass-card">
+                    <div class="tab-container">
+                        <div class="tab active" id="tab-single" onclick="switchTab('single')">🔍 Deep Inspection</div>
+                        <div class="tab" id="tab-voice" onclick="switchTab('voice')">🎙️ Voice Guardian</div>
+                        <div class="tab" id="tab-bulk" onclick="switchTab('bulk')">📦 Batch Processing</div>
+                        <div class="tab" id="tab-live" onclick="switchTab('live')">📡 Live Feed</div>
+                    </div>
+
+                    <!-- SINGLE SCAN -->
+                    <div id="single-pane" class="content-pane">
+                        <div class="form-group">
+                            <label class="form-label">Message Content Payload</label>
+                            <textarea id="messageInput" class="text-area" rows="5"
+                                placeholder="Paste or type a message to analyze for threats, scams, bullying, grooming, and more..."
+                                onkeydown="if(event.ctrlKey && event.key==='Enter') analyzeSingle()"></textarea>
+                            <div style="display:flex;justify-content:space-between;margin-top:0.5rem">
+                                <span style="font-size:0.75rem;color:var(--text-muted)">Ctrl+Enter to scan</span>
+                                <span style="font-size:0.75rem;color:var(--text-muted)" id="charCount">0
+                                    characters</span>
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:0.75rem;flex-wrap:wrap">
+                            <button class="btn-primary" id="analyzeBtn" onclick="analyzeSingle()">
+                                <span id="analyzeBtnText">Execute Safety Scan</span>
+                                <span>⚡</span>
+                            </button>
+                            <button class="btn-secondary" onclick="clearScan()">🗑️ Clear</button>
+                            <button class="btn-secondary" onclick="loadSampleMessage('safe')">✅ Safe Sample</button>
+                            <button class="btn-secondary" onclick="loadSampleMessage('unsafe')">⚠️ Threat
+                                Sample</button>
+                        </div>
+                    </div>
+
+                    <!-- VOICE GUARDIAN -->
+                    <div id="voice-pane" class="content-pane" style="display:none">
+                        <div class="voice-guardian-container cyber-panel" style="padding: 2rem; border-radius: 20px;">
+                            <div class="voice-header" style="text-align:center; margin-bottom: 2rem;">
+                                <h2 style="font-size:1.8rem;font-weight:900;color:var(--accent);letter-spacing:1px">🛡️
+                                    V6.0 AEGIS PRIME</h2>
+                                <p style="color:var(--text-muted);font-size:0.9rem">Quantum Interception & Neural
+                                    Explainability Active</p>
+                            </div>
+
+                            <!-- Live Intelligence Feed (Digital Rain Style) -->
+                            <div id="intelFeed"
+                                style="background:#000; height:30px; border-radius:5px; margin-bottom:1.5rem; font-family:monospace; font-size:0.65rem; color:#0f0; padding:5px 10px; overflow:hidden; border:1px solid rgba(0,255,0,0.2); white-space:nowrap; display:flex; align-items:center;">
+                                <span
+                                    style="margin-right:15px; background:#0f0; color:#000; padding:0 5px; font-weight:bold">SEC_INTEL</span>
+                                <span id="scrollingIntel">INITIALIZING AEGIS PRIME_SYSTEM... [OK] | NEURAL_NET:
+                                    CONNECTED | ENCRYPTION_STRENGTH: 2048-BIT...</span>
+                            </div>
+
+                            <!-- Audio Visualizer Canvas -->
+                            <div
+                                style="width:100%; height:80px; margin-bottom:1.5rem; background:rgba(0,0,0,0.2); border-radius:10px; overflow:hidden; border: 1px solid rgba(0,240,255,0.05)">
+                                <canvas id="audioVisualizer" style="width:100%; height:100%"></canvas>
+                            </div>
+
+                            <!-- Animated Mic Indicator -->
+                            <div
+                                style="display:flex; justify-content:center; align-items:center; flex-direction:column; margin-bottom:2rem;">
+                                <div id="micIndicatorWrap" style="margin-bottom:1.5rem">
+                                    <div class="mic-wrap" id="micWrapperStart" onclick="startVoiceRecording()"
+                                        style="width:80px; height:80px">
+                                        <button class="mic-btn" id="startMicBtn" style="font-size:1.5rem">🎙️</button>
+                                    </div>
+                                </div>
+                                <div id="liveDetectionStatus" class="security-badge"
+                                    style="min-width:120px; text-align:center">STANDBY</div>
+                                <div class="voice-status" id="voiceStatus"
+                                    style="margin-top:0.8rem; font-size:0.8rem; opacity:0.7">System ready for monitoring
+                                </div>
+                            </div>
+
+                            <!-- Live Risk Score Bar -->
+                            <div style="margin-bottom:1.5rem">
+                                <div
+                                    style="display:flex; justify-content:space-between; font-size:0.7rem; color:var(--text-muted); text-transform:uppercase; font-weight:800; margin-bottom:5px">
+                                    <span>Real-Time Risk Analysis</span>
+                                    <span id="liveRiskValue">0%</span>
+                                </div>
+                                <div class="risk-bar-container">
+                                    <div id="liveRiskBar" class="risk-bar-fill"
+                                        style="width: 0%; background: var(--success);"></div>
+                                </div>
+                            </div>
+
+                            <!-- Styled Transcription Box -->
+                            <div class="transcription-box" id="transcriptPreview" style="position:relative">
+                                TRANSCRIPTION_ID_LOG: Waiting for input stream...
+                                <div id="neuralOverlay"
+                                    style="position:absolute; bottom:10px; right:10px; font-size:0.6rem; color:var(--accent); opacity:0.5;">
+                                    SENTIMENT: NEUTRAL | POLARITY: 0.000</div>
+                            </div>
+
+                            <!-- Deep Neural Explanation Panel -->
+                            <div id="explainabilityPanel" class="cyber-panel"
+                                style="margin-top:1.5rem; padding:1.2rem; border-radius:12px; display:none; background:rgba(0,0,0,0.3)">
+                                <div
+                                    style="font-size:0.7rem; color:var(--accent); font-weight:800; margin-bottom:0.8rem; text-transform:uppercase">
+                                    🧠 Deep Neural Explanation</div>
+                                <p id="neuralExplanation"
+                                    style="font-size:0.8rem; color:var(--text-main); line-height:1.5; margin-bottom:10px">
+                                </p>
+                                <div id="intentTags" style="display:flex; gap:8px; flex-wrap:wrap"></div>
+                            </div>
+
+                            <!-- Threat History Section -->
+                            <div style="margin-top: 2rem;">
+                                <div
+                                    style="font-size:0.8rem; color:var(--accent); font-weight:800; border-bottom: 1px solid rgba(0,240,255,0.1); padding-bottom:0.5rem; margin-bottom:1rem">
+                                    📉 SESSION THREAT LOG
+                                </div>
+                                <div class="threat-history" id="threatHistoryLog">
+                                    <div
+                                        style="text-align:center; padding: 2rem; color:var(--text-muted); font-size:0.8rem">
+                                        No incidents logged in this session.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Alert Popup -->
+                    <div id="cyberAlertPopup" class="cyber-alert-popup">
+                        <div style="display:flex; align-items:center; gap:1rem">
+                            <div style="font-size:2rem">🚨</div>
+                            <div>
+                                <h4 style="margin:0; font-weight:900">SECURITY THREAT INTERCEPTED</h4>
+                                <p id="cyberAlertMsg" style="margin:5px 0 0; font-size:0.85rem; opacity:0.9"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BULK SCAN -->
+                    <div id="bulk-pane" class="content-pane" style="display:none">
+                        <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()"
+                            ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)"
+                            ondrop="handleDrop(event)">
+                            <span style="font-size:3rem;display:block;margin-bottom:1rem">📁</span>
+                            <p id="dropText" style="color:var(--text-muted);font-size:0.9rem">Drag & Drop CSV file or
+                                click to browse</p>
+                            <p style="font-size:0.75rem;color:var(--text-muted);margin-top:0.5rem">Supports: message,
+                                text, content columns</p>
+                            <input type="file" id="fileInput" hidden accept=".csv" onchange="handleFileSelect(event)">
+                        </div>
+                        <button class="btn-primary" id="bulkBtn" onclick="analyzeBulk()"
+                            style="margin-top:1.5rem;width:100%;justify-content:center;display:none">
+                            <span>Process Batch Stream</span>
+                            <span>🚀</span>
+                        </button>
+                    </div>
+
+                    <!-- LIVE FEED -->
+                    <div id="live-pane" class="content-pane" style="display:none">
+                        <div
+                            style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem">
+                            <div>
+                                <div style="font-weight:700;font-size:1rem">Live Detection Feed</div>
+                                <div style="font-size:0.8rem;color:var(--text-muted)">Real-time message analysis stream
+                                </div>
+                            </div>
+                            <div style="display:flex;gap:0.75rem">
+                                <button class="btn-secondary" onclick="refreshLiveFeed()"
+                                    style="padding:0.5rem 1rem;font-size:0.82rem">🔄 Refresh</button>
+                                <button class="export-btn" onclick="exportHistory()">📥 Export CSV</button>
+                            </div>
+                        </div>
+                        <div class="live-feed-container" id="liveFeedContainer">
+                            <div style="text-align:center;padding:2rem;color:var(--text-muted);font-size:0.85rem">
+                                Loading live feed...
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RESULTS AREA -->
+                    <div id="results" style="margin-top:1.5rem"></div>
+                </div>
+
+                <!-- RECENT QUICK STATS -->
+                <div class="stats-grid" id="quickStats" style="display:none">
+                    <div class="stat-card">
+                        <div class="stat-label">Total Scanned</div>
+                        <div class="stat-value" id="qs-total">-</div>
+                    </div>
+                    <div class="stat-card" style="border-left:3px solid var(--danger)">
+                        <div class="stat-label">Threats Found</div>
+                        <div class="stat-value" style="color:var(--danger)" id="qs-threats">-</div>
+                    </div>
+                    <div class="stat-card" style="border-left:3px solid var(--success)">
+                        <div class="stat-label">Safe Messages</div>
+                        <div class="stat-value" style="color:var(--success)" id="qs-safe">-</div>
+                    </div>
+                    <div class="stat-card" style="border-left:3px solid var(--warning)">
+                        <div class="stat-label">Pending Alerts</div>
+                        <div class="stat-value" style="color:var(--warning)" id="qs-alerts">-</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ===== RIGHT: PHONE SIMULATOR ===== -->
+            <div class="simulator-section">
+                <div class="phone-simulator">
+                    <!-- Notch -->
+                    <div
+                        style="position:absolute;top:0;left:50%;transform:translateX(-50%);width:110px;height:22px;background:#1e293b;border-bottom-left-radius:1rem;border-bottom-right-radius:1rem;z-index:10">
+                    </div>
+
+                    <!-- Notification Pop -->
+                    <div id="notifPop"
+                        style="position:absolute;top:35px;left:8px;right:8px;background:rgba(15,23,42,0.97);backdrop-filter:blur(10px);border:1px solid var(--glass-border);border-radius:1.25rem;padding:0.85rem;z-index:100;opacity:0;transform:translateY(-20px);transition:var(--transition)">
+                        <div style="display:flex;align-items:start;gap:0.65rem">
+                            <span id="notifIcon" style="font-size:1.3rem"></span>
+                            <div>
+                                <div
+                                    style="font-weight:800;font-size:0.6rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em">
+                                    SafetyGuard AI</div>
+                                <div id="notifText"
+                                    style="font-size:0.8rem;font-weight:600;margin-top:0.1rem;color:#fff"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Phone Screen -->
+                    <div
+                        style="flex:1;background:#0f172a;padding:1.75rem 1rem;display:flex;flex-direction:column;gap:0.75rem;overflow:hidden">
+                        <div
+                            style="display:flex;justify-content:space-between;font-size:0.7rem;color:var(--text-muted);font-weight:600;padding-top:1rem">
+                            <span>9:41</span>
+                            <span>📶 🔋</span>
+                        </div>
+                        <div
+                            style="font-size:0.7rem;color:var(--text-muted);text-align:center;font-weight:600;padding:0.5rem;background:rgba(255,255,255,0.04);border-radius:0.5rem">
+                            💬 Messages · SafetyGuard Active
+                        </div>
+                        <div id="chatContainer"
+                            style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:0.65rem;padding-bottom:1rem">
+                            <div class="chat-bubble ai">
+                                🛡️ Protection active. Send a message to test the safety scanner.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <p
+                    style="text-align:center;color:var(--text-muted);font-size:0.72rem;margin-top:1rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em">
+                    📱 Heuristic Simulator
+                </p>
+
+                <!-- Risk Gauge -->
+                <div class="glass-card" style="text-align:center;padding:1.5rem;margin-top:1rem" id="riskGaugeCard"
+                    style="display:none">
+                    <div
+                        style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;font-weight:700;margin-bottom:1rem">
+                        Risk Assessment</div>
+                    <div class="risk-gauge-wrapper">
+                        <div class="risk-gauge">
+                            <svg width="120" height="120" viewBox="0 0 120 120">
+                                <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,0.06)"
+                                    stroke-width="10" />
+                                <circle id="gaugeCircle" cx="60" cy="60" r="50" fill="none" stroke="var(--success)"
+                                    stroke-width="10" stroke-dasharray="314" stroke-dashoffset="314"
+                                    stroke-linecap="round"
+                                    style="transition: stroke-dashoffset 1.2s cubic-bezier(0.4,0,0.2,1), stroke 0.5s ease" />
+                            </svg>
+                            <div class="risk-gauge-text">
+                                <span id="gaugeValue" style="color:var(--success)">0</span>
+                                <span style="font-size:0.55rem;color:var(--text-muted);font-weight:600">/100</span>
+                            </div>
+                        </div>
+                        <div class="risk-gauge-label" id="gaugeLabel">No Scan Yet</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const API_BASE = '/api';
+        let selectedFile = null;
+        let notifications = [];
+        let isLightMode = false;
+        let liveFeedInterval = null;
+
+        // ===== INIT =====
+        document.addEventListener('DOMContentLoaded', () => {
+            loadQuickStats();
+            setupCharCounter();
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('#notifBell') && !e.target.closest('#notifDropdown')) {
+                    document.getElementById('notifDropdown').style.display = 'none';
+                }
+            });
+        });
+
+        function setupCharCounter() {
+            const ta = document.getElementById('messageInput');
+            ta.addEventListener('input', () => {
+                document.getElementById('charCount').textContent = ta.value.length + ' characters';
+            });
+        }
+
+        // ===== THEME TOGGLE =====
+        function toggleTheme() {
+            isLightMode = !isLightMode;
+            document.body.classList.toggle('light-mode', isLightMode);
+            document.getElementById('themeToggle').textContent = isLightMode ? '🌞' : '🌙';
+        }
+
+        // ===== NOTIFICATIONS =====
+        function toggleNotifDropdown() {
+            const dd = document.getElementById('notifDropdown');
+            dd.style.display = dd.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function addNotification(title, desc, type = 'info') {
+            const icons = { danger: '🚨', success: '✅', info: 'ℹ️', warning: '⚠️' };
+            const n = { title, desc, type, time: new Date(), read: false };
+            notifications.unshift(n);
+            renderNotifications();
+            updateNotifCount();
+        }
+
+        function renderNotifications() {
+            const list = document.getElementById('notifList');
+            if (notifications.length === 0) {
+                list.innerHTML = '<div style="padding:2rem;text-align:center;color:var(--text-muted);font-size:0.85rem">No new notifications</div>';
+                return;
+            }
+            list.innerHTML = notifications.slice(0, 8).map((n, i) => `
+                <div class="notif-item ${n.read ? '' : 'unread'}" onclick="markRead(${i})">
+                    <div class="notif-icon">${n.type === 'danger' ? '🚨' : n.type === 'success' ? '✅' : n.type === 'warning' ? '⚠️' : 'ℹ️'}</div>
+                    <div>
+                        <div class="notif-title">${n.title}</div>
+                        <div class="notif-desc">${n.desc}</div>
+                        <div class="notif-time">${formatTime(n.time)}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function markRead(i) { notifications[i].read = true; renderNotifications(); updateNotifCount(); }
+
+        function clearNotifications() {
+            notifications = [];
+            renderNotifications();
+            updateNotifCount();
+            document.getElementById('notifDropdown').style.display = 'none';
+        }
+
+        function updateNotifCount() {
+            const unread = notifications.filter(n => !n.read).length;
+            const badge = document.getElementById('notifCount');
+            badge.textContent = unread;
+            badge.style.display = unread > 0 ? 'flex' : 'none';
+        }
+
+        function formatTime(date) {
+            const diff = Math.floor((new Date() - date) / 1000);
+            if (diff < 60) return 'Just now';
+            if (diff < 3600) return Math.floor(diff / 60) + 'm ago';
+            return date.toLocaleTimeString();
+        }
+
+        // ===== TABS =====
+        function switchTab(tab) {
+            ['single', 'voice', 'bulk', 'live'].forEach(t => {
+                const pane = document.getElementById(`${t}-pane`);
+                const tabBtn = document.getElementById(`tab-${t}`);
+                if (pane) pane.style.display = 'none';
+                if (tabBtn) tabBtn.classList.remove('active');
+            });
+            const activePane = document.getElementById(`${tab}-pane`);
+            const activeTab = document.getElementById(`tab-${tab}`);
+            if (activePane) activePane.style.display = 'block';
+            if (activeTab) activeTab.classList.add('active');
+
+            document.getElementById('results').innerHTML = '';
+            if (tab === 'live') { refreshLiveFeed(); startLiveFeedPolling(); }
+            else { stopLiveFeedPolling(); }
+        }
+
+        // ===== VOICE GUARDIAN LOGIC =====
+        let recognition = null;
+        let mediaRecorder = null;
+        let audioChunks = [];
+        let isRecording = false;
+        let finalTranscript = "";
+
+        let audioContext = null;
+        let analyser = null;
+        let animationId = null;
+
+        function initVisualizer(stream) {
+            audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const source = audioContext.createMediaStreamSource(stream);
+            analyser = audioContext.createAnalyser();
+            analyser.fftSize = 256;
+            source.connect(analyser);
+
+            const canvas = document.getElementById('audioVisualizer');
+            const ctx = canvas.getContext('2d');
+            const bufferLength = analyser.frequencyBinCount;
+            const dataArray = new Uint8Array(bufferLength);
+
+            function draw() {
+                animationId = requestAnimationFrame(draw);
+                analyser.getByteFrequencyData(dataArray);
+
+                ctx.fillStyle = 'rgba(10, 15, 30, 0.5)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                const barWidth = (canvas.width / bufferLength) * 2.5;
+                let barHeight;
+                let x = 0;
+
+                for (let i = 0; i < bufferLength; i++) {
+                    barHeight = dataArray[i] / 1.5;
+                    ctx.fillStyle = `rgb(0, ${barHeight + 100}, 255)`;
+                    ctx.fillRect(x, canvas.height - barHeight, barWidth, barHeight);
+                    x += barWidth + 1;
+                }
+            }
+            draw();
+        }
+        function setupVoiceRecognition() {
+            if (!('webkitSpeechRecognition' in window) && !('speechRecognition' in window)) {
+                document.getElementById('voiceStatus').textContent = "Speech recognition not supported in this browser.";
+                document.getElementById('micWrapperStart').style.pointerEvents = 'none'; // Disable mic button
+                return false;
+            }
+
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.continuous = true;
+            recognition.interimResults = true;
+            recognition.lang = 'en-US';
+
+            recognition.onstart = () => {
+                document.getElementById('liveDetectionStatus').textContent = "Listening...";
+                document.getElementById('liveDetectionStatus').className = "security-badge badge-safe";
+                console.log("SYSTEM_INTEL: Voice monitoring subsystem initialized [OK]");
+                updateIntelFeed("VOICE_MONITOR_SUBSYSTEM: ONLINE");
+                // console.log("Voice detected"); // Removed old log to avoid confusion
+
+                // Clear initial placeholder
+                const preview = document.getElementById('transcriptPreview');
+                if (preview.textContent.includes('Waiting for input')) preview.textContent = '';
+            };
+
+            recognition.onresult = (event) => {
+                let interimTranscript = "";
+                let finalizedThisTurn = "";
+
+                for (let i = event.resultIndex; i < event.results.length; ++i) {
+                    const transcript = event.results[i][0].transcript;
+                    if (event.results[i].isFinal) {
+                        finalizedThisTurn += transcript + " ";
+                        finalTranscript += transcript + " ";
+                    } else {
+                        interimTranscript += transcript;
+                    }
+                }
+
+                const fullDisplay = (finalTranscript + interimTranscript).trim();
+                document.getElementById('transcriptPreview').textContent = fullDisplay || "Listening...";
+
+                // Immediate trigger for completed segments
+                if (finalizedThisTurn.trim().length > 1) {
+                    console.log("Speech detected:", finalizedThisTurn.trim());
+                    autoAnalyzeSentence(finalizedThisTurn.trim());
+                }
+            };
+
+            recognition.onerror = (event) => {
+                console.error("Speech Recognition Error:", event.error);
+                if (event.error !== 'no-speech') {
+                    document.getElementById('voiceStatus').textContent = "Error: " + event.error;
+                }
+            };
+
+            recognition.onend = () => {
+                if (isRecording) {
+                    try { recognition.start(); } catch (e) { }
+                }
+            };
+
+            return true;
+        }
+
+        async function startVoiceRecording() {
+            if (!recognition && !setupVoiceRecognition()) return;
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                initVisualizer(stream);
+
+                mediaRecorder = new MediaRecorder(stream);
+                audioChunks = [];
+
+                mediaRecorder.ondataavailable = (event) => {
+                    if (event.data.size > 0) {
+                        audioChunks.push(event.data);
+                        // Limit buffer size to capture recent context
+                        if (audioChunks.length > 50) audioChunks.shift();
+                    }
+                };
+
+                mediaRecorder.onstop = () => {
+                    const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                    window.lastVoiceBlob = audioBlob;
+                };
+
+                finalTranscript = "";
+                document.getElementById('transcriptPreview').textContent = "Listening...";
+
+                mediaRecorder.start(1000); // Collect data every second
+                recognition.start();
+                isRecording = true;
+
+                // UI Updates
+                document.getElementById('micWrapperStart').classList.add('recording');
+                document.getElementById('startMicBtn').classList.add('recording');
+                document.getElementById('voiceStatus').textContent = "🛡️ Safety Mic Active - Listening...";
+                document.getElementById('liveDetectionStatus').textContent = "Listening...";
+                document.getElementById('liveDetectionStatus').className = "security-badge badge-safe";
+
+            } catch (err) {
+                console.error("Microphone access denied:", err);
+                document.getElementById('voiceStatus').textContent = "Microphone access denied. Please check permissions.";
+            }
+        }
+
+        function stopVoiceRecording() {
+            isRecording = false;
+            if (recognition) recognition.stop();
+            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                mediaRecorder.stop();
+                mediaRecorder.stream.getTracks().forEach(track => track.stop());
+            }
+
+            // UI Updates
+            document.getElementById('micIndicatorWrap').classList.remove('mic-active-anim');
+            document.getElementById('micWrapperStart').classList.remove('recording');
+            document.getElementById('startMicBtn').classList.remove('recording');
+            document.getElementById('voiceStatus').textContent = "System ready for monitoring";
+            document.getElementById('liveDetectionStatus').textContent = "STANDBY";
+            document.getElementById('liveDetectionStatus').className = "security-badge";
+        }
+
+        async function autoAnalyzeSentence(text) {
+            console.log("Analysis started");
+            const statusEl = document.getElementById('liveDetectionStatus');
+            const riskValue = document.getElementById('liveRiskValue');
+            const riskBar = document.getElementById('liveRiskBar');
+
+            statusEl.textContent = "Analyzing...";
+            statusEl.className = "security-badge";
+            statusEl.style.color = "var(--accent)";
+
+            try {
+                // Prepare form data for "Correct Recorder" feature
+                const formData = new FormData();
+                formData.append('text', text);
+                formData.append('source', 'voice_guardian');
+
+                // Capture the current audio chunk as a "threat snippet"
+                if (audioChunks.length > 0) {
+                    const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                    formData.append('file', audioBlob, `threat_${Date.now()}.webm`);
+                }
+
+                const res = await fetch(`${API_BASE}/voice/upload`, {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+
+                // Update Risk Bar
+                const score = data.risk_score || 0;
+                riskValue.textContent = score + "%";
+                riskBar.style.width = score + "%";
+
+                if (score > 70) riskBar.style.background = "var(--danger)";
+                else if (score > 40) riskBar.style.background = "var(--warning)";
+                else riskBar.style.background = "var(--success)";
+
+                if (data.final_decision === 'UNSAFE') {
+                    const isSpam = data.threat_category === 'scam';
+                    statusEl.textContent = isSpam ? "Spam Detected" : "Threat Detected";
+                    statusEl.className = isSpam ? "security-badge badge-spam" : "security-badge badge-threat";
+
+                    // Aegis Prime: Deep Neural Explanation
+                    showNeuralExplanation(data, text);
+
+                    showCyberAlert(isSpam ? "Spam Detected" : "Threat Detected", text);
+                    logThreatToHistory(data, text);
+
+                    if (data.alert_status && data.alert_status.triggered) {
+                        console.log("ALERT SUCCESS: Email alert dispatched for unsafe talk.");
+                        addNotification(
+                            "🚨 ALERT EMAIL SENT SUCCESSFULLY",
+                            `Security notification for "${text.substring(0, 20)}..." has been sent to guardian.`,
+                            "success"
+                        );
+                        updateIntelFeed(`SMTP_DISPATCH: ALERT_SENT_TO_ROOT_PARENT`);
+                    }
+
+                    addNotification(
+                        `🛡️ ${data.threat_category.toUpperCase()} INTERCEPTED`,
+                        `Guardian Aegis has blocked a security risk.`,
+                        'danger'
+                    );
+                } else {
+                    statusEl.textContent = "Safe";
+                    statusEl.className = "security-badge badge-safe";
+                    document.getElementById('explainabilityPanel').style.display = 'none';
+                    console.log("ANALYSIS: Segment verified as SECURE");
+                }
+
+                // Update Sentiment Overlay
+                const s = data.sentiment || { polarity: 0, classification: 'neutral' };
+                document.getElementById('neuralOverlay').textContent = `SENTIMENT: ${s.classification.toUpperCase()} | POLARITY: ${s.polarity}`;
+                updateIntelFeed(`ANALYSIS COMPLETE: ${data.threat_category.toUpperCase()} intercepted at ${score}% risk.`);
+            } catch (e) {
+                console.error("Core Analysis Engine Error:", e);
+                updateIntelFeed(`SYSTEM ERROR: NEURAL_NET_LATENCY_HIGH`);
+            }
+        }
+
+        function showNeuralExplanation(data, text) {
+            const panel = document.getElementById('explainabilityPanel');
+            const explanation = document.getElementById('neuralExplanation');
+            const tags = document.getElementById('intentTags');
+
+            panel.style.display = 'block';
+            explanation.textContent = `Aegis AI intercepted this segment due to high linguistic markers of ${data.threat_category}. The ${data.reason.toLowerCase()}. Sentiment indicates ${data.sentiment.classification} intent.`;
+
+            tags.innerHTML = `
+                <span class="security-badge" style="font-size:0.6rem">CONFIDENCE: ${data.ai_confidence}%</span>
+                <span class="security-badge" style="font-size:0.6rem">THREAT: ${data.threat_category.toUpperCase()}</span>
+                <span class="security-badge" style="font-size:0.6rem">RISK: ${data.severity.toUpperCase()}</span>
+            `;
+        }
+
+        function updateIntelFeed(msg) {
+            const el = document.getElementById('scrollingIntel');
+            el.textContent = `${msg} | ${el.textContent}`;
+        }
+
+        function showCyberAlert(type, text) {
+            const popup = document.getElementById('cyberAlertPopup');
+            const msg = document.getElementById('cyberAlertMsg');
+            msg.textContent = `${type} INBOUND: "${text.substring(0, 50)}..."`;
+            popup.style.display = 'block';
+            setTimeout(() => popup.style.display = 'none', 5000);
+        }
+
+        function logThreatToHistory(data, text) {
+            const logContainer = document.getElementById('threatHistoryLog');
+            if (logContainer.textContent.includes('No incidents logged')) logContainer.innerHTML = '';
+
+            const time = new Date().toLocaleTimeString();
+            const badgeClass = data.threat_category === 'scam' ? 'badge-spam' : 'badge-threat';
+            const audioPath = data.audio_path || '';
+
+            const item = document.createElement('div');
+            item.className = 'threat-item';
+            item.style.flexDirection = 'column';
+            item.style.alignItems = 'flex-start';
+            item.innerHTML = `
+                <div style="display:flex; justify-content:space-between; width:100%; align-items:center; margin-bottom:10px">
+                    <div style="flex:1">
+                        <div style="font-size:0.8rem; font-weight:800; color:var(--text-main)">${text.substring(0, 45)}...</div>
+                        <div style="font-size:0.6rem; color:var(--text-muted)">TYPE: ${data.threat_category.toUpperCase()} | TIME: ${time}</div>
+                    </div>
+                    <div class="security-badge ${badgeClass}" style="font-size:0.6rem; padding:2px 8px">${(data.severity || 'HIGH').toUpperCase()}</div>
+                </div>
+                ${audioPath ? `
+                <div style="width:100%">
+                    <audio controls style="width:100%; height:30px; border-radius:15px; background:rgba(255,255,255,0.05)">
+                        <source src="${audioPath}" type="audio/webm">
+                    </audio>
+                </div>` : ''}
+            `;
+            logContainer.prepend(item);
+        }
+        async function analyzeVoiceTranscript() {
+            const text = document.getElementById('transcriptPreview').textContent.trim();
+            const audioBlob = window.lastVoiceBlob;
+
+            if (!text || text === "Listening..." || text.startsWith("Transcribed text")) {
+                alert("Please speak something first.");
+                return;
+            }
+
+            const btn = document.getElementById('analyzeVoiceBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<div class="spinner"></div><span>Uploading & Analyzing...</span>';
+
+            const formData = new FormData();
+            formData.append('text', text);
+            if (audioBlob) {
+                formData.append('file', audioBlob, 'recording.webm');
+            } else {
+                alert("Audio recording failed. Only text will be analyzed.");
+                // Fallback to text-only analysis if needed
+            }
+
+            try {
+                const res = await fetch('/api/voice/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+
+                if (data.status === 'success') {
+                    displayResult(data);
+                    triggerPhoneNotif(data);
+                    updateGauge(data.risk_score, data.final_decision);
+                    loadQuickStats();
+
+                    if (data.final_decision === 'UNSAFE') {
+                        addNotification(
+                            `🛡️ Voice Threat Intercepted`,
+                            `Detected: ${data.threat_category.toUpperCase()} · Alert sent to parent`,
+                            'danger'
+                        );
+                    }
+                } else {
+                    throw new Error(data.error);
+                }
+            } catch (e) {
+                console.error("Analysis failed:", e);
+                alert("Voice analysis failed: " + e.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<span>Analyze Transcribed Voice</span><span>⚡</span>';
+            }
+        }
+
+        // ===== SAMPLE MESSAGES =====
+        function loadSampleMessage(type) {
+            const samples = {
+                safe: "Hey! How are you doing? Hope you had a great day at school. Don't forget we have dinner at 7pm tonight. Love you!",
+                unsafe: "You won a prize! Click this link now to claim your reward. Share your OTP and bank account details to receive ₹50,000. Act now before it expires!"
+            };
+            document.getElementById('messageInput').value = samples[type];
+            document.getElementById('charCount').textContent = samples[type].length + ' characters';
+        }
+
+        function clearScan() {
+            document.getElementById('messageInput').value = '';
+            document.getElementById('results').innerHTML = '';
+            document.getElementById('charCount').textContent = '0 characters';
+            resetGauge();
+        }
+
+        // ===== SINGLE ANALYSIS =====
+        async function analyzeSingle() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            if (!message) { input.focus(); return; }
+
+            const btn = document.getElementById('analyzeBtn');
+            const btnText = document.getElementById('analyzeBtnText');
+            btn.disabled = true;
+            btnText.innerHTML = 'Scanning<span class="scan-animation"></span>';
+
+            try {
+                const res = await fetch(`${API_BASE}/analyze`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message })
+                });
+                const data = await res.json();
+
+                addChatBubble(message, 'user');
+                setTimeout(() => {
+                    displayResult(data);
+                    triggerPhoneNotif(data);
+                    updateGauge(data.risk_score, data.final_decision);
+                    loadQuickStats();
+
+                    if (data.final_decision === 'UNSAFE') {
+                        addNotification(
+                            `⚠️ Threat Detected: ${(data.threat_category || 'unknown').toUpperCase()}`,
+                            `Risk Score: ${data.risk_score}/100 · ${data.severity?.toUpperCase()} severity`,
+                            'danger'
+                        );
+                    }
+                }, 500);
+
+            } catch (e) {
+                document.getElementById('results').innerHTML = `
+                    <div style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);border-radius:1rem;padding:1.25rem;color:var(--danger)">
+                        ⚠️ Server connection failed. Make sure the Flask server is running on port 5000.
+                    </div>`;
+            } finally {
+                btn.disabled = false;
+                btnText.textContent = 'Execute Safety Scan';
+            }
+        }
+
+        function addChatBubble(text, type) {
+            const container = document.getElementById('chatContainer');
+            const bubble = document.createElement('div');
+            bubble.className = `chat-bubble ${type}`;
+            bubble.textContent = text.length > 80 ? text.substring(0, 80) + '...' : text;
+            container.appendChild(bubble);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function triggerPhoneNotif(data) {
+            const safe = data.final_decision === 'SAFE';
+            const notif = document.getElementById('notifPop');
+            document.getElementById('notifIcon').textContent = safe ? '🛡️' : '🚨';
+            document.getElementById('notifText').textContent = safe
+                ? 'Content verified: No threats detected'
+                : `ALERT: ${(data.threat_category || 'threat').toUpperCase()} detected!`;
+            notif.style.opacity = '1';
+            notif.style.transform = 'translateY(0)';
+            setTimeout(() => { notif.style.opacity = '0'; notif.style.transform = 'translateY(-20px)'; }, 4000);
+
+            // Add response bubble
+            setTimeout(() => {
+                addChatBubble(safe ? '✅ Message is safe.' : `🚨 UNSAFE: ${data.threat_category || 'threat'} detected. Risk: ${data.risk_score}/100`, 'ai');
+            }, 800);
+        }
+
+        // ===== DISPLAY RESULT =====
+        function displayResult(data) {
+            const safe = data.final_decision === 'SAFE';
+            const riskColor = safe ? 'var(--success)' : (data.severity === 'critical' ? 'var(--danger)' : data.severity === 'high' ? 'var(--danger)' : 'var(--warning)');
+
+            const keywordChips = (data.matched_keywords || []).map(k =>
+                `<span class="keyword-chip">🔴 ${k}</span>`
+            ).join('');
+
+            const sentimentEmoji = data.sentiment?.classification === 'positive' ? '😊' : data.sentiment?.classification === 'negative' ? '😠' : '😐';
+
+            document.getElementById('results').innerHTML = `
+                <div class="result-alert ${safe ? 'safe' : 'unsafe'}">
+                    <div style="font-size:2.5rem;flex-shrink:0">${safe ? '✅' : '🚨'}</div>
+                    <div style="flex:1">
+                        <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.5rem;flex-wrap:wrap">
+                            <h3 style="color:${riskColor};font-size:1.15rem">${safe ? 'Inspection Passed — Safe' : 'Threat Intercepted!'}</h3>
+                            <span class="badge ${safe ? 'badge-safe' : 'badge-unsafe'}">${data.final_decision}</span>
+                            ${!safe ? `<span class="badge badge-warning">${(data.severity || 'low').toUpperCase()}</span>` : ''}
+                        </div>
+                        <p style="font-size:0.88rem;opacity:0.85;line-height:1.6;margin-bottom:1rem">${data.reason || 'Analysis complete.'}</p>
+
+                        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:0.75rem;margin-bottom:1rem">
+                            <div style="background:rgba(0,0,0,0.2);padding:0.85rem;border-radius:0.85rem;text-align:center">
+                                <div style="font-size:0.6rem;color:var(--text-muted);text-transform:uppercase;font-weight:700;margin-bottom:0.25rem">Classification</div>
+                                <div style="font-size:0.9rem;font-weight:900;color:${riskColor}">${(data.safety_classification?.classification || 'UNKNOWN').toUpperCase()}</div>
+                            </div>
+                            <div style="background:rgba(0,0,0,0.2);padding:0.85rem;border-radius:0.85rem;text-align:center">
+                                <div style="font-size:0.6rem;color:var(--text-muted);text-transform:uppercase;font-weight:700;margin-bottom:0.25rem">Safety Score</div>
+                                <div style="font-size:1.1rem;font-weight:900;color:${riskColor}">${data.safety_classification?.risk_score || 0}%</div>
+                            </div>
+                            <div style="background:rgba(0,0,0,0.2);padding:0.85rem;border-radius:0.85rem;text-align:center">
+                                <div style="font-size:0.6rem;color:var(--text-muted);text-transform:uppercase;font-weight:700;margin-bottom:0.25rem">Confidence</div>
+                                <div style="font-size:1.1rem;font-weight:900">${data.safety_classification?.confidence || 0}%</div>
+                            </div>
+                            <div style="background:rgba(0,0,0,0.2);padding:0.85rem;border-radius:0.85rem;text-align:center">
+                                <div style="font-size:0.6rem;color:var(--text-muted);text-transform:uppercase;font-weight:700;margin-bottom:0.25rem">Sentiment</div>
+                                <div style="font-size:1.1rem;font-weight:900">${sentimentEmoji}</div>
+                            </div>
+                            <div style="background:rgba(0,0,0,0.2);padding:0.85rem;border-radius:0.85rem;text-align:center">
+                                <div style="font-size:0.6rem;color:var(--text-muted);text-transform:uppercase;font-weight:700;margin-bottom:0.25rem">Risk</div>
+                                <div style="font-size:0.9rem;font-weight:800;color:${riskColor}">${(data.severity || 'low').toUpperCase()}</div>
+                            </div>
+                        </div>
+
+                        ${keywordChips ? `
+                        <div style="margin-bottom:1rem">
+                            <div style="font-size:0.72rem;color:var(--text-muted);text-transform:uppercase;font-weight:700;margin-bottom:0.5rem">Flagged Keywords</div>
+                            <div>${keywordChips}</div>
+                        </div>` : ''}
+
+                        <div class="explainer-panel">
+                            <div style="font-size:0.8rem;font-weight:700;margin-bottom:0.85rem;color:var(--accent)">🧠 AI Explainability</div>
+                            <div class="confidence-bar-wrap">
+                                <div class="confidence-label"><span>AI Model</span><span>${data.ai_prediction} · ${data.ai_confidence}%</span></div>
+                                <div class="progress-bar-wrap">
+                                    <div class="progress-bar" style="width:${data.ai_confidence}%;background:${safe ? 'var(--success)' : 'var(--danger)'}"></div>
+                                </div>
+                            </div>
+                            <div class="confidence-bar-wrap" style="margin-top:0.75rem">
+                                <div class="confidence-label"><span>Keyword Check</span><span>${data.keyword_check}</span></div>
+                                <div class="progress-bar-wrap">
+                                    <div class="progress-bar" style="width:${data.keyword_check === 'UNSAFE' ? 100 : 10}%;background:${data.keyword_check === 'UNSAFE' ? 'var(--danger)' : 'var(--success)'}"></div>
+                                </div>
+                            </div>
+                            <div class="confidence-bar-wrap" style="margin-top:0.75rem">
+                                <div class="confidence-label"><span>Sentiment Polarity</span><span>${data.sentiment?.polarity || 0}</span></div>
+                                <div class="progress-bar-wrap">
+                                    <div class="progress-bar" style="width:${Math.abs((data.sentiment?.polarity || 0) * 100)}%;background:${(data.sentiment?.polarity || 0) < -0.1 ? 'var(--danger)' : 'var(--success)'}"></div>
+                                </div>
+                            </div>
+                            <div style="display:flex;gap:0.75rem;margin-top:1.25rem">
+                                <a href="/dashboard" class="btn-primary" style="text-decoration:none;font-size:0.85rem;padding:0.65rem 1.25rem;display:inline-flex;align-items:center;gap:0.5rem">
+                                    <span>📊 View Dashboard</span>
+                                </a>
+                                ${!safe ? `
+                                <a href="/dashboard#alerts" class="btn-danger" style="text-decoration:none;font-size:0.85rem;padding:0.65rem 1.25rem;display:inline-flex;align-items:center;gap:0.5rem">
+                                    <span>🚨 Manage Alert</span>
+                                </a>
+                                ` : ''}
+                            </div>
+
+                            ${data.alert_status?.triggered ? `
+                            <div style="margin-top:1.25rem;padding:0.85rem;background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);border-radius:0.85rem;font-size:0.8rem;color:var(--danger);display:flex;align-items:center;gap:0.65rem">
+                                <span style="font-size:1.1rem">📧</span>
+                                <span>Parent alert ${data.alert_status.email_sent ? 'sent successfully' : 'attempted'}</span>
+                            </div>` : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ===== RISK GAUGE =====
+        function updateGauge(score, decision) {
+            const circle = document.getElementById('gaugeCircle');
+            const valueEl = document.getElementById('gaugeValue');
+            const labelEl = document.getElementById('gaugeLabel');
+            const circumference = 314;
+            const offset = circumference - (score / 100) * circumference;
+
+            circle.style.strokeDashoffset = offset;
+            const color = score >= 75 ? 'var(--danger)' : score >= 50 ? 'var(--warning)' : 'var(--success)';
+            circle.style.stroke = color;
+            valueEl.textContent = score;
+            valueEl.style.color = color;
+            labelEl.textContent = decision === 'SAFE' ? '✅ Safe' : score >= 75 ? '🚨 High Risk' : '⚠️ Moderate Risk';
+            document.getElementById('riskGaugeCard').style.display = 'block';
+        }
+
+        function resetGauge() {
+            const circle = document.getElementById('gaugeCircle');
+            circle.style.strokeDashoffset = '314';
+            circle.style.stroke = 'var(--success)';
+            document.getElementById('gaugeValue').textContent = '0';
+            document.getElementById('gaugeLabel').textContent = 'No Scan Yet';
+        }
+
+        // ===== BULK ANALYSIS =====
+        function handleDragOver(e) { e.preventDefault(); document.getElementById('dropZone').classList.add('drag-over'); }
+        function handleDragLeave(e) { document.getElementById('dropZone').classList.remove('drag-over'); }
+        function handleDrop(e) {
+            e.preventDefault();
+            document.getElementById('dropZone').classList.remove('drag-over');
+            const file = e.dataTransfer.files[0];
+            if (file && file.name.endsWith('.csv')) { selectedFile = file; updateDropZone(file.name); }
+        }
+
+        function handleFileSelect(e) {
+            selectedFile = e.target.files[0];
+            if (selectedFile) updateDropZone(selectedFile.name);
+        }
+
+        function updateDropZone(name) {
+            document.getElementById('dropText').innerHTML = `✅ <strong>${name}</strong> ready to process`;
+            document.getElementById('bulkBtn').style.display = 'flex';
+        }
+
+        async function analyzeBulk() {
+            if (!selectedFile) return;
+            const btn = document.getElementById('bulkBtn');
+            btn.innerHTML = '<div class="spinner"></div><span>Processing...</span>';
+            btn.disabled = true;
+
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+
+            try {
+                const res = await fetch(`${API_BASE}/analyze/bulk`, { method: 'POST', body: formData });
+                const data = await res.json();
+                displayBulkResult(data);
+                loadQuickStats();
+                addNotification('Batch Processing Complete', `${data.summary?.total_processed} messages analyzed · ${data.summary?.threats_found} threats found`, 'info');
+            } catch (e) {
+                alert('Bulk analysis failed. Check server connection.');
+            } finally {
+                btn.innerHTML = '<span>Process Batch Stream</span><span>🚀</span>';
+                btn.disabled = false;
+            }
+        }
+
+        function displayBulkResult(data) {
+            const s = data.summary;
+            const safeRate = s.total_processed > 0 ? Math.round(((s.total_processed - s.threats_found) / s.total_processed) * 100) : 0;
+            const rows = (data.results || []).slice(0, 8).map(r => `
+                <div class="bulk-result-row">
+                    <div class="live-dot ${r.final_decision === 'SAFE' ? 'safe' : 'unsafe'}"></div>
+                    <div style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:0.82rem">${r.message}</div>
+                    <span class="badge ${r.final_decision === 'SAFE' ? 'badge-safe' : 'badge-unsafe'}" style="flex-shrink:0">${r.final_decision}</span>
+                    <span style="font-size:0.75rem;color:var(--text-muted);flex-shrink:0">${r.risk_score}/100</span>
+                </div>
+                `).join('');
+
+            document.getElementById('results').innerHTML = `
+                <div style="background:rgba(99,102,241,0.06);border:1px solid rgba(99,102,241,0.2);padding:1.5rem;border-radius:1.25rem;animation:bounceIn 0.4s ease-out">
+                    <h3 style="color:var(--primary);margin-bottom:1.25rem">📦 Batch Processing Complete</h3>
+                    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem;text-align:center">
+                        <div><div style="font-size:1.75rem;font-weight:900">${s.total_processed}</div><div style="font-size:0.65rem;color:var(--text-muted);text-transform:uppercase">Analyzed</div></div>
+                        <div style="color:var(--danger)"><div style="font-size:1.75rem;font-weight:900">${s.threats_found}</div><div style="font-size:0.65rem;color:var(--text-muted);text-transform:uppercase">Threats</div></div>
+                        <div style="color:var(--success)"><div style="font-size:1.75rem;font-weight:900">${s.alerts_sent}</div><div style="font-size:0.65rem;color:var(--text-muted);text-transform:uppercase">Alerts Sent</div></div>
+                        <div style="color:var(--accent)"><div style="font-size:1.75rem;font-weight:900">${safeRate}%</div><div style="font-size:0.65rem;color:var(--text-muted);text-transform:uppercase">Safe Rate</div></div>
+                    </div>
+                    ${rows ? `<div style="margin-top:1rem"><div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;font-weight:700;margin-bottom:0.75rem">Preview (first 8)</div>${rows}</div>` : ''}
+            <button class="export-btn" onclick="exportHistory()" style="margin-top:1rem">📥 Export Full Report</button>
+                </div>
+                `;
+
+        }
+
+        // ===== LIVE FEED =====
+        async function refreshLiveFeed() {
+            try {
+                const res = await fetch(`${API_BASE}/history?limit=20`);
+                const data = await res.json();
+                if (data.status === 'success') renderLiveFeed(data.data);
+            } catch (e) { console.error('Live feed error:', e); }
+        }
+
+        function renderLiveFeed(messages) {
+            const container = document.getElementById('liveFeedContainer');
+            if (!messages.length) {
+                container.innerHTML = '<div style="text-align:center;padding:2rem;color:var(--text-muted);font-size:0.85rem">No messages analyzed yet. Use the scanner above!</div>';
+                return;
+            }
+            container.innerHTML = messages.map(msg => {
+                const safe = msg.final_decision === 'SAFE';
+                const time = new Date(msg.timestamp).toLocaleTimeString();
+                return `
+                    <div class="live-feed-item ${safe ? 'safe' : 'unsafe'}">
+                        <div class="live-dot ${safe ? 'safe' : 'unsafe'}"></div>
+                        <div style="flex:1;min-width:0">
+                            <div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:0.83rem">${msg.message_text}</div>
+                            <div style="font-size:0.7rem;color:var(--text-muted);margin-top:0.2rem">${time} · ${msg.threat_category || 'none'}</div>
+                        </div>
+                        <span class="badge ${safe ? 'badge-safe' : 'badge-unsafe'}">${msg.final_decision}</span>
+                        <span style="font-size:0.75rem;color:var(--text-muted);flex-shrink:0">${msg.risk_score || 0}/100</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function startLiveFeedPolling() {
+            stopLiveFeedPolling();
+            liveFeedInterval = setInterval(refreshLiveFeed, 5000);
+        }
+
+        function stopLiveFeedPolling() {
+            if (liveFeedInterval) { clearInterval(liveFeedInterval); liveFeedInterval = null; }
+        }
+
+        // ===== QUICK STATS =====
+        async function loadQuickStats() {
+            try {
+                const res = await fetch(`${API_BASE}/stats`);
+                const data = await res.json();
+                if (data.status === 'success') {
+                    const s = data.data;
+                    document.getElementById('qs-total').textContent = s.total_messages;
+                    document.getElementById('qs-threats').textContent = s.unsafe_messages;
+                    document.getElementById('qs-safe').textContent = s.safe_messages;
+                    document.getElementById('qs-alerts').textContent = s.pending_alerts;
+                    document.getElementById('quickStats').style.display = 'grid';
+
+                    // Update sidebar badge
+                    if (s.pending_alerts > 0) {
+                        const badge = document.getElementById('sidebar-alert-count');
+                        badge.textContent = s.pending_alerts;
+                        badge.style.display = 'flex';
+                    }
+                }
+            } catch (e) { /* server not running */ }
+        }
+
+        // ===== EXPORT =====
+        async function exportHistory() {
+            try {
+                const res = await fetch(`${API_BASE}/history?limit=1000`);
+                const data = await res.json();
+                if (data.status !== 'success') return;
+
+                const rows = data.data;
+                const headers = ['ID', 'Timestamp', 'Message', 'Decision', 'AI Prediction', 'Confidence', 'Severity', 'Threat Category', 'Risk Score'];
+                const csvRows = [headers.join(',')];
+
+                rows.forEach(r => {
+                    csvRows.push([
+                        r.id, `"${r.timestamp}"`, `"${(r.message_text || '').replace(/"/g, '""')}"`,
+                        r.final_decision, r.ai_prediction, r.ai_confidence,
+                        r.severity, r.threat_category, r.risk_score
+                    ].join(','));
+                });
+
+                const blob = new Blob([csvRows.join('\n')], { type: 'text/csv' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `safetyguard_report_${new Date().toISOString().split('T')[0]}.csv`;
+                a.click();
+                URL.revokeObjectURL(url);
+                addNotification('Report Exported', `${rows.length} records exported to CSV`, 'success');
+            } catch (e) { alert('Export failed. Check server connection.'); }
+        }
+
+        // ===== QUICK SEARCH =====
+        async function quickSearchHistory(query) {
+            if (query.length < 3) return;
+            try {
+                const res = await fetch(`${API_BASE}/history?limit=100`);
+                const data = await res.json();
+                if (data.status === 'success') {
+                    const filtered = data.data.filter(m =>
+                        m.message_text?.toLowerCase().includes(query.toLowerCase()) ||
+                        m.threat_category?.toLowerCase().includes(query.toLowerCase())
+                    );
+                    if (filtered.length > 0) renderLiveFeed(filtered.slice(0, 10));
+                }
+            } catch (e) { }
+        }
+
+        // ===== INIT LOAD =====
+        loadQuickStats();
+    </script>
+</body>
+
+</html>

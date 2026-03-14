@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafetyGuard AI | Parent Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .view-section {
+            display: none;
+            animation: slideUp 0.35s ease-out;
+        }
+
+        .view-section.active {
+            display: block;
+        }
+
+        .view-header {
+            display: none;
+        }
+
+        .view-header.active-header {
+            display: block;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: .85rem 1rem;
+            color: var(--text-muted);
+            font-size: .72rem;
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--glass-border);
+            letter-spacing: .06em;
+            font-weight: 700;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, .04);
+            font-size: .88rem;
+            color: var(--text-main);
+        }
+
+        tr:hover td {
+            background: rgba(255, 255, 255, .02);
+        }
+
+        .profiles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 2rem;
+        }
+
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.75rem;
+            margin-bottom: 2rem;
+        }
+
+        @media(max-width:900px) {
+            .analytics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .threat-bar {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: .85rem;
+        }
+
+        .threat-bar-label {
+            width: 110px;
+            font-size: .8rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .threat-bar-fill {
+            flex: 1;
+        }
+
+        .threat-bar-count {
+            width: 35px;
+            text-align: right;
+            font-size: .8rem;
+            font-weight: 700;
+        }
+
+        .quarantine-actions {
+            display: flex;
+            gap: .5rem;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .7);
+            backdrop-filter: blur(6px);
+            z-index: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn .2s ease;
+        }
+
+        .modal-box {
+            background: #0f172a;
+            border: 1px solid var(--glass-border);
+            border-radius: 1.5rem;
+            padding: 2rem;
+            max-width: 520px;
+            width: 90%;
+            animation: bounceIn .3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0
+            }
+
+            to {
+                opacity: 1
+            }
+        }
+
+        .filter-bar {
+            display: flex;
+            gap: .75rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+            align-items: center;
+        }
+
+        .filter-chip {
+            padding: .4rem .9rem;
+            border-radius: 2rem;
+            border: 1px solid var(--glass-border);
+            background: rgba(255, 255, 255, .04);
+            color: var(--text-muted);
+            font-size: .78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .filter-chip.active,
+        .filter-chip:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .timeline-item {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+            position: relative;
+        }
+
+        .timeline-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            margin-top: .35rem;
+        }
+
+        .timeline-line {
+            position: absolute;
+            left: 5px;
+            top: 18px;
+            bottom: -10px;
+            width: 2px;
+            background: var(--glass-border);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-circle">🛡️</div>
+            <div>
+                <div class="sidebar-title">SafetyGuard AI</div>
+                <div class="sidebar-subtitle">Parent Dashboard</div>
+            </div>
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-item"><a href="/" class="nav-link"><span class="nav-icon">🔍</span><span>Safety
+                        Scanner</span></a></li>
+            <li class="nav-item"><a href="#" class="nav-link active" onclick="switchView('overview')"><span
+                        class="nav-icon">📊</span><span>Overview</span></a></li>
+            <li class="nav-item"><a href="#" class="nav-link" onclick="switchView('analytics')"><span
+                        class="nav-icon">📈</span><span>Analytics</span></a></li>
+            <li class="nav-item"><a href="#" class="nav-link" onclick="switchView('history')"><span
+                        class="nav-icon">🕒</span><span>Audit Logs</span></a></li>
+            <li class="nav-item"><a href="#" class="nav-link" onclick="switchView('alerts')"><span
+                        class="nav-icon">🚨</span><span>Active Alerts</span><span class="nav-badge" id="sidebar-badge"
+                        style="display:none">0</span></a></li>
+            <li class="nav-item"><a href="#" class="nav-link" onclick="switchView('quarantine')"><span
+                        class="nav-icon">🔒</span><span>Quarantine</span></a></li>
+            <li class="nav-item"><a href="#" class="nav-link" onclick="switchView('profiles')"><span
+                        class="nav-icon">👶</span><span>Child Profiles</span></a></li>
+            <li class="nav-item"><a href="#" class="nav-link" onclick="switchView('settings')"><span
+                        class="nav-icon">⚙️</span><span>Settings</span></a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <p style="margin-bottom:.4rem"><span class="status-dot"></span>System: <span
+                    style="color:var(--success);font-weight:700">Operational</span></p>
+            <p>Intelligence: v3.0 Premium</p>
+        </div>
+    </div>
+
+    <!-- MAIN -->
+    <main class="main-wrapper">
+        <header class="top-bar">
+            <div>
+                <div id="view-header-overview" class="view-header active-header">
+                    <div class="page-title">
+                        <h1>📊 Security Overview</h1>
+                        <p>Real-time safety analytics & threat intelligence</p>
+                    </div>
+                </div>
+                <div id="view-header-analytics" class="view-header">
+                    <div class="page-title">
+                        <h1>📈 Deep Analytics</h1>
+                        <p>Trend analysis, heatmaps & threat breakdown</p>
+                    </div>
+                </div>
+                <div id="view-header-history" class="view-header">
+                    <div class="page-title">
+                        <h1>🕒 Audit Logs</h1>
+                        <p>Complete message history & decision records</p>
+                    </div>
+                </div>
+                <div id="view-header-alerts" class="view-header">
+                    <div class="page-title">
+                        <h1>🚨 Active Alerts</h1>
+                        <p>Manage and acknowledge safety incidents</p>
+                    </div>
+                </div>
+                <div id="view-header-quarantine" class="view-header">
+                    <div class="page-title">
+                        <h1>🔒 Quarantine</h1>
+                        <p>Isolated unsafe messages pending review</p>
+                    </div>
+                </div>
+                <div id="view-header-profiles" class="view-header">
+                    <div class="page-title">
+                        <h1>👶 Child Profiles</h1>
+                        <p>Individual monitoring & safety status</p>
+                    </div>
+                </div>
+                <div id="view-header-settings" class="view-header">
+                    <div class="page-title">
+                        <h1>⚙️ Settings</h1>
+                        <p>Configure alerts, contacts & AI sensitivity</p>
+                    </div>
+                </div>
+            </div>
+            <div class="top-actions">
+                <button class="export-btn" onclick="exportReport()">📥 Export Report</button>
+                <button class="btn-primary" onclick="fetchAll()" style="padding:.6rem 1.1rem;font-size:.85rem">🔄
+                    Sync</button>
+                <div class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">🌙</div>
+            </div>
+        </header>
+
+        <!-- ===== OVERVIEW ===== -->
+        <section id="view-overview" class="view-section active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Total Analyzed</div>
+                    <div class="stat-value" id="total-messages">-</div>
+                    <div class="stat-trend" style="color:var(--success)">↑ All time</div>
+                </div>
+                <div class="stat-card" style="border-left:4px solid var(--danger)">
+                    <div class="stat-label">Threats Blocked</div>
+                    <div class="stat-value" style="color:var(--danger)" id="total-threats">-</div>
+                    <div class="stat-trend" style="color:var(--danger)">Active intercepts</div>
+                </div>
+                <div class="stat-card" style="border-left:4px solid var(--warning)">
+                    <div class="stat-label">Critical Alerts</div>
+                    <div class="stat-value" style="color:var(--warning)" id="critical-alerts">-</div>
+                    <div class="stat-trend" style="color:var(--text-muted)">Requires action</div>
+                </div>
+                <div class="stat-card" style="border-left:4px solid var(--success)">
+                    <div class="stat-label">Safe Messages</div>
+                    <div class="stat-value" style="color:var(--success)" id="safe-count">-</div>
+                    <div class="stat-trend" style="color:var(--success)">Verified clean</div>
+                </div>
+                <div class="stat-card" style="border-left:4px solid var(--primary)">
+                    <div class="stat-label">Pending Alerts</div>
+                    <div class="stat-value" style="color:var(--primary)" id="pending-reviews">-</div>
+                    <div class="stat-trend" style="color:var(--text-muted)">Unacknowledged</div>
+                </div>
+            </div>
+
+            <div class="analytics-grid">
+                <div class="glass-card" style="margin-bottom:0;padding:2rem">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem">
+                        <h3 style="font-size:1.1rem">Activity Timeline (7 Days)</h3>
+                        <span class="badge badge-info">Live</span>
+                    </div>
+                    <div style="height:260px"><canvas id="activityChart"></canvas></div>
+                </div>
+                <div class="glass-card" style="margin-bottom:0;padding:2rem">
+                    <h3 style="font-size:1.1rem;margin-bottom:1.5rem;text-align:center">Threat Matrix</h3>
+                    <div style="height:220px"><canvas id="categoryChart"></canvas></div>
+                </div>
+            </div>
+
+            <!-- Threat Breakdown -->
+            <div class="glass-card" style="padding:2rem">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem">
+                    <h3 style="font-size:1.1rem">Threat Category Breakdown</h3>
+                    <button class="btn-secondary" onclick="switchView('history')"
+                        style="padding:.5rem 1rem;font-size:.82rem">View All Logs</button>
+                </div>
+                <div id="threat-breakdown"></div>
+            </div>
+
+            <!-- Recent Critical -->
+            <div class="glass-card" style="padding:2rem">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem">
+                    <h3 style="font-size:1.1rem">Recent Critical Incidents</h3>
+                    <button class="btn-secondary" onclick="switchView('history')"
+                        style="padding:.5rem 1rem;font-size:.82rem">Full History</button>
+                </div>
+                <div style="overflow-x:auto">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Message Preview</th>
+                                <th>Category</th>
+                                <th>Severity</th>
+                                <th>Risk</th>
+                                <th>Media</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recent-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== ANALYTICS ===== -->
+        <section id="view-analytics" class="view-section">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.75rem;margin-bottom:1.75rem">
+                <div class="glass-card" style="margin-bottom:0;padding:2rem">
+                    <h3 style="font-size:1.1rem;margin-bottom:1.5rem">Safe vs Unsafe Ratio</h3>
+                    <div style="height:240px"><canvas id="safeUnsafeChart"></canvas></div>
+                </div>
+                <div class="glass-card" style="margin-bottom:0;padding:2rem">
+                    <h3 style="font-size:1.1rem;margin-bottom:1.5rem">Severity Distribution</h3>
+                    <div style="height:240px"><canvas id="severityChart"></canvas></div>
+                </div>
+            </div>
+            <div class="glass-card" style="padding:2rem">
+                <h3 style="font-size:1.1rem;margin-bottom:1.5rem">Threat Timeline</h3>
+                <div id="threat-timeline"></div>
+            </div>
+        </section>
+
+        <!-- ===== HISTORY ===== -->
+        <section id="view-history" class="view-section">
+            <div class="glass-card" style="padding:2rem">
+                <div class="filter-bar">
+                    <span style="font-size:.82rem;color:var(--text-muted);font-weight:600">Filter:</span>
+                    <div class="filter-chip active" onclick="filterHistory('all',this)">All</div>
+                    <div class="filter-chip" onclick="filterHistory('UNSAFE',this)">🚨 Unsafe</div>
+                    <div class="filter-chip" onclick="filterHistory('SAFE',this)">✅ Safe</div>
+                    <div class="filter-chip" onclick="filterHistory('scam',this)">💰 Scam</div>
+                    <div class="filter-chip" onclick="filterHistory('bullying',this)">😠 Bullying</div>
+                    <div class="filter-chip" onclick="filterHistory('grooming',this)">⚠️ Grooming</div>
+                    <div style="margin-left:auto">
+                        <button class="export-btn" onclick="exportReport()">📥 Export CSV</button>
+                    </div>
+                </div>
+                <div style="overflow-x:auto">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Message</th>
+                                <th>Decision</th>
+                                <th>Category</th>
+                                <th>Severity</th>
+                                <th>Risk</th>
+                                <th>Media</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-tbody"></tbody>
+                    </table>
+                </div>
+                <div style="display:flex;justify-content:center;gap:.75rem;margin-top:1.5rem">
+                    <button class="btn-secondary" id="prev-btn" onclick="changePage(-1)"
+                        style="padding:.5rem 1rem;font-size:.82rem">← Previous</button>
+                    <span style="padding:.5rem 1rem;font-size:.82rem;color:var(--text-muted)" id="page-info">Page
+                        1</span>
+                    <button class="btn-secondary" id="next-btn" onclick="changePage(1)"
+                        style="padding:.5rem 1rem;font-size:.82rem">Next →</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== ALERTS ===== -->
+        <section id="view-alerts" class="view-section">
+            <div id="alerts-container">
+                <div style="text-align:center;padding:4rem;color:var(--text-muted)">Loading alerts...</div>
+            </div>
+        </section>
+
+        <!-- ===== QUARANTINE ===== -->
+        <section id="view-quarantine" class="view-section">
+            <div class="glass-card" style="padding:2rem;margin-bottom:1.5rem">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem">
+                    <div>
+                        <h3 style="font-size:1.1rem">Quarantined Messages</h3>
+                        <p style="font-size:.82rem;color:var(--text-muted);margin-top:.25rem">Unsafe messages isolated
+                            for parental review</p>
+                    </div>
+                    <button class="btn-danger" onclick="clearQuarantine()">🗑️ Clear All</button>
+                </div>
+                <div id="quarantine-list">
+                    <div style="text-align:center;padding:3rem;color:var(--text-muted)">Loading quarantine...</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== PROFILES ===== -->
+        <section id="view-profiles" class="view-section">
+            <div class="profiles-grid" id="profiles-grid">
+                <div class="profile-card" onclick="showAddProfile()">
+                    <div class="profile-avatar" style="background:rgba(255,255,255,.06);box-shadow:none">➕</div>
+                    <div style="font-weight:700;font-size:.95rem">Add Profile</div>
+                    <div style="font-size:.78rem;color:var(--text-muted);margin-top:.25rem">Monitor a new child</div>
+                </div>
+            </div>
+            <div class="glass-card" style="padding:2rem">
+                <h3 style="font-size:1.1rem;margin-bottom:1.5rem">Protection Status</h3>
+                <div id="profile-stats" style="color:var(--text-muted);font-size:.9rem">Loading profile data...</div>
+            </div>
+        </section>
+
+        <!-- ===== SETTINGS ===== -->
+        <section id="view-settings" class="view-section">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.75rem">
+                <div class="glass-card" style="margin-bottom:0;padding:2rem">
+                    <h3 style="font-size:1.1rem;margin-bottom:1.75rem">👨‍👩‍👧 Guardian Contacts</h3>
+                    <div class="form-group">
+                        <label class="form-label">Primary Email</label>
+                        <input type="email" id="parent-email" class="form-input" placeholder="parent@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Emergency Phone</label>
+                        <input type="tel" id="parent-phone" class="form-input" placeholder="+1234567890">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Guardian Name</label>
+                        <input type="text" id="parent-name" class="form-input" placeholder="Parent Name">
+                    </div>
+                    <div style="display:flex;gap:.75rem;flex-wrap:wrap">
+                        <button class="btn-primary" onclick="saveSettings()">💾 Save Settings</button>
+                        <button class="btn-secondary" onclick="triggerTestAlert()">🔔 Test Alert</button>
+                    </div>
+                </div>
+                <div class="glass-card" style="margin-bottom:0;padding:2rem">
+                    <h3 style="font-size:1.1rem;margin-bottom:1.75rem">🤖 AI Sensitivity</h3>
+                    <div class="form-group">
+                        <label class="form-label">Alert Threshold (<span id="threshold-val">50</span>%)</label>
+                        <input type="range" id="threshold" min="0" max="100" value="50"
+                            oninput="document.getElementById('threshold-val').textContent=this.value"
+                            style="width:100%;accent-color:var(--primary);margin-top:.5rem">
+                        <div
+                            style="display:flex;justify-content:space-between;font-size:.72rem;color:var(--text-muted);margin-top:.4rem">
+                            <span>Sensitive</span><span>Balanced</span><span>Strict</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Alert Throttle (minutes)</label>
+                        <input type="number" id="throttle" class="form-input" value="5" min="1" max="60">
+                    </div>
+                    <div
+                        style="background:rgba(99,102,241,.08);border:1px solid rgba(99,102,241,.2);border-radius:1rem;padding:1rem;font-size:.82rem;color:var(--text-muted)">
+                        💡 Lower threshold = more alerts. Recommended: 50-70 for balanced protection.
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card" style="padding:2rem;margin-top:0">
+                <h3 style="font-size:1.1rem;margin-bottom:1.5rem">🔐 System Status</h3>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem">
+                    <div
+                        style="background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.2);border-radius:1rem;padding:1.25rem;text-align:center">
+                        <div style="font-size:1.5rem;margin-bottom:.5rem">🤖</div>
+                        <div style="font-weight:700;font-size:.85rem">AI Model</div>
+                        <div style="font-size:.75rem;color:var(--success);margin-top:.25rem">● Active</div>
+                    </div>
+                    <div
+                        style="background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.2);border-radius:1rem;padding:1.25rem;text-align:center">
+                        <div style="font-size:1.5rem;margin-bottom:.5rem">🔑</div>
+                        <div style="font-weight:700;font-size:.85rem">Keyword Engine</div>
+                        <div style="font-size:.75rem;color:var(--success);margin-top:.25rem">● Active</div>
+                    </div>
+                    <div
+                        style="background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.2);border-radius:1rem;padding:1.25rem;text-align:center">
+                        <div style="font-size:1.5rem;margin-bottom:.5rem">💾</div>
+                        <div style="font-weight:700;font-size:.85rem">Database</div>
+                        <div style="font-size:.75rem;color:var(--success);margin-top:.25rem">● Connected</div>
+                    </div>
+                    <div
+                        style="background:rgba(99,102,241,.08);border:1px solid rgba(99,102,241,.2);border-radius:1rem;padding:1.25rem;text-align:center">
+                        <div style="font-size:1.5rem;margin-bottom:.5rem">📧</div>
+                        <div style="font-weight:700;font-size:.85rem">Email Alerts</div>
+                        <div style="font-size:.75rem;color:var(--text-muted);margin-top:.25rem" id="email-status">
+                            Checking...</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ADD PROFILE MODAL -->
+    <div id="profileModal" style="display:none" class="modal-overlay" onclick="if(event.target===this)closeModal()">
+        <div class="modal-box">
+            <h3 style="margin-bottom:1.5rem;font-size:1.15rem">👶 Add Child Profile</h3>
+            <div class="form-group">
+                <label class="form-label">Child's Name</label>
+                <input type="text" id="child-name" class="form-input" placeholder="e.g. Alex">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Age</label>
+                <input type="number" id="child-age" class="form-input" placeholder="e.g. 12" min="5" max="18">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Avatar</label>
+                <div style="display:flex;gap:.75rem;flex-wrap:wrap">
+                    <span class="filter-chip active" onclick="selectAvatar(this,'👦')">👦</span>
+                    <span class="filter-chip" onclick="selectAvatar(this,'👧')">👧</span>
+                    <span class="filter-chip" onclick="selectAvatar(this,'🧒')">🧒</span>
+                    <span class="filter-chip" onclick="selectAvatar(this,'👶')">👶</span>
+                </div>
+            </div>
+            <div style="display:flex;gap:.75rem;margin-top:1.5rem">
+                <button class="btn-primary" onclick="saveProfile()" style="flex:1;justify-content:center">Save
+                    Profile</button>
+                <button class="btn-secondary" onclick="closeModal()"
+                    style="flex:1;justify-content:center">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API = '/api';
+        let currentView = 'overview';
+        let historyPage = 0;
+        let historyFilter = 'all';
+        let allHistory = [];
+        let charts = {};
+        let profiles = JSON.parse(localStorage.getItem('sg_profiles') || '[]');
+        let selectedAvatar = '👦';
+        let isLight = false;
+
+        // ===== INIT =====
+        window.addEventListener('DOMContentLoaded', () => {
+            fetchAll();
+            renderProfiles();
+            // Handle hash navigation
+            const hash = window.location.hash.replace('#', '');
+            if (hash && ['overview', 'analytics', 'history', 'alerts', 'quarantine', 'profiles', 'settings'].includes(hash)) {
+                switchView(hash);
+            }
+        });
+
+        function toggleTheme() {
+            isLight = !isLight;
+            document.body.classList.toggle('light-mode', isLight);
+        }
+
+        // ===== VIEW SWITCHING =====
+        function switchView(name) {
+            document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.view-header').forEach(h => h.classList.remove('active-header'));
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+
+            document.getElementById('view-' + name)?.classList.add('active');
+            document.getElementById('view-header-' + name)?.classList.add('active-header');
+            const link = Array.from(document.querySelectorAll('.nav-link')).find(l => l.onclick?.toString().includes(name));
+            if (link) link.classList.add('active');
+
+            currentView = name;
+            if (name === 'overview') fetchAll();
+            if (name === 'analytics') fetchAnalytics();
+            if (name === 'history') fetchHistory();
+            if (name === 'alerts') fetchAlerts();
+            if (name === 'quarantine') fetchQuarantine();
+            if (name === 'settings') fetchConfig();
+            if (name === 'profiles') renderProfiles();
+        }
+
+        // ===== FETCH ALL =====
+        async function fetchAll() {
+            try {
+                const [statsRes, histRes] = await Promise.all([
+                    fetch(`${API}/stats`),
+                    fetch(`${API}/history?limit=10`)
+                ]);
+                const statsData = await statsRes.json();
+                const histData = await histRes.json();
+                if (statsData.status === 'success') updateOverview(statsData.data);
+                if (histData.status === 'success') updateRecentTable(histData.data.filter(m => m.final_decision === 'UNSAFE'));
+            } catch (e) { console.error('Fetch error:', e); }
+        }
+
+        function updateOverview(s) {
+            document.getElementById('total-messages').textContent = s.total_messages || 0;
+            document.getElementById('total-threats').textContent = s.unsafe_messages || 0;
+            document.getElementById('critical-alerts').textContent = s.severity_breakdown?.critical || 0;
+            document.getElementById('safe-count').textContent = s.safe_messages || 0;
+            document.getElementById('pending-reviews').textContent = s.pending_alerts || 0;
+
+            const badge = document.getElementById('sidebar-badge');
+            if (s.pending_alerts > 0) { badge.textContent = s.pending_alerts; badge.style.display = 'flex'; }
+
+            renderActivityChart(s.recent_activity || []);
+            renderCategoryChart(s.threat_categories || {});
+            renderThreatBreakdown(s.threat_categories || {}, s.unsafe_messages || 0);
+        }
+
+        function updateRecentTable(msgs) {
+            const tbody = document.getElementById('recent-tbody');
+            if (!msgs.length) { tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:2rem;color:var(--text-muted)">No critical incidents detected</td></tr>'; return; }
+            tbody.innerHTML = msgs.slice(0, 8).map(m => `
+                <tr>
+                    <td style="color:var(--text-muted);font-size:.8rem">${new Date(m.timestamp).toLocaleString()}</td>
+                    <td style="max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${m.message_text}</td>
+                    <td><span class="badge badge-unsafe">${m.threat_category || 'unknown'}</span></td>
+                    <td><span class="severity-${m.severity}">${m.severity || '-'}</span></td>
+                    <td style="color:var(--danger);font-weight:800">${m.risk_score || 0}</td>
+                    <td>${m.audio_path ? `<button class="btn-secondary" onclick="playAudio('${m.audio_path}')" style="padding:0.3rem 0.65rem;font-size:1rem" title="Play Voice Recording">🔊</button>` : '-'}</td>
+                </tr>
+            `).join('');
+        }
+
+        // ===== CHARTS =====
+        function renderActivityChart(data) {
+            const ctx = document.getElementById('activityChart')?.getContext('2d');
+            if (!ctx) return;
+            if (charts.activity) charts.activity.destroy();
+            charts.activity = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.map(d => d.date),
+                    datasets: [{
+                        label: 'Messages',
+                        data: data.map(d => d.count),
+                        borderColor: '#6366f1',
+                        backgroundColor: 'rgba(99,102,241,0.12)',
+                        tension: 0.4, fill: true,
+                        pointBackgroundColor: '#6366f1', pointRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } },
+                        x: { grid: { display: false }, ticks: { color: '#94a3b8' } }
+                    }
+                }
+            });
+        }
+
+        function renderCategoryChart(data) {
+            const ctx = document.getElementById('categoryChart')?.getContext('2d');
+            if (!ctx) return;
+            if (charts.category) charts.category.destroy();
+            const keys = Object.keys(data).filter(k => k && k !== 'none');
+            if (!keys.length) return;
+            charts.category = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: keys,
+                    datasets: [{ data: keys.map(k => data[k]), backgroundColor: ['#ef4444', '#f59e0b', '#10b981', '#6366f1', '#ec4899', '#22d3ee', '#a855f7'], borderWidth: 0 }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false, cutout: '68%',
+                    plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8', usePointStyle: true, padding: 15, font: { size: 11 } } } }
+                }
+            });
+        }
+
+        function renderThreatBreakdown(cats, total) {
+            const el = document.getElementById('threat-breakdown');
+            const colors = { scam: '#ef4444', bullying: '#f59e0b', grooming: '#ec4899', inappropriate: '#a855f7', phishing: '#22d3ee', financial: '#10b981', unknown: '#94a3b8' };
+            const entries = Object.entries(cats).filter(([k]) => k && k !== 'none').sort((a, b) => b[1] - a[1]);
+            if (!entries.length) { el.innerHTML = '<p style="color:var(--text-muted);font-size:.85rem">No threat data yet.</p>'; return; }
+            el.innerHTML = entries.map(([cat, count]) => {
+                const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+                const color = colors[cat] || '#94a3b8';
+                return `
+                    <div class="threat-bar">
+                        <div class="threat-bar-label">${cat}</div>
+                        <div class="threat-bar-fill">
+                            <div class="progress-bar-wrap">
+                                <div class="progress-bar" style="width:${pct}%;background:${color}"></div>
+                            </div>
+                        </div>
+                        <div class="threat-bar-count" style="color:${color}">${count}</div>
+                    </div>`;
+            }).join('');
+        }
+
+        // ===== ANALYTICS =====
+        async function fetchAnalytics() {
+            try {
+                const [statsRes, histRes] = await Promise.all([fetch(`${API}/stats`), fetch(`${API}/history?limit=200`)]);
+                const stats = await statsRes.json();
+                const hist = await histRes.json();
+                if (stats.status === 'success') {
+                    const s = stats.data;
+                    renderSafeUnsafeChart(s.safe_messages, s.unsafe_messages);
+                    renderSeverityChart(s.severity_breakdown || {});
+                }
+                if (hist.status === 'success') renderTimeline(hist.data.filter(m => m.final_decision === 'UNSAFE').slice(0, 10));
+            } catch (e) { console.error(e); }
+        }
+
+        function renderSafeUnsafeChart(safe, unsafe) {
+            const ctx = document.getElementById('safeUnsafeChart')?.getContext('2d');
+            if (!ctx) return;
+            if (charts.safeUnsafe) charts.safeUnsafe.destroy();
+            charts.safeUnsafe = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Safe', 'Unsafe'],
+                    datasets: [{ data: [safe, unsafe], backgroundColor: ['rgba(16,185,129,0.7)', 'rgba(239,68,68,0.7)'], borderRadius: 8, borderWidth: 0 }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } }, x: { grid: { display: false }, ticks: { color: '#94a3b8' } } }
+                }
+            });
+        }
+
+        function renderSeverityChart(sev) {
+            const ctx = document.getElementById('severityChart')?.getContext('2d');
+            if (!ctx) return;
+            if (charts.severity) charts.severity.destroy();
+            const labels = ['low', 'medium', 'high', 'critical'];
+            charts.severity = new Chart(ctx, {
+                type: 'polarArea',
+                data: {
+                    labels: labels.map(l => l.toUpperCase()),
+                    datasets: [{ data: labels.map(l => sev[l] || 0), backgroundColor: ['rgba(16,185,129,0.6)', 'rgba(245,158,11,0.6)', 'rgba(239,68,68,0.6)', 'rgba(239,68,68,0.9)'], borderWidth: 0 }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8', font: { size: 11 } } } } }
+            });
+        }
+
+        function renderTimeline(msgs) {
+            const el = document.getElementById('threat-timeline');
+            if (!msgs.length) { el.innerHTML = '<p style="color:var(--text-muted);font-size:.85rem">No threat timeline data.</p>'; return; }
+            const colors = { critical: 'var(--danger)', high: 'var(--warning)', medium: 'var(--primary)', low: 'var(--success)' };
+            el.innerHTML = msgs.map((m, i) => `
+                <div class="timeline-item">
+                    ${i < msgs.length - 1 ? '<div class="timeline-line"></div>' : ''}
+                    <div class="timeline-dot" style="background:${colors[m.severity] || 'var(--text-muted)'}"></div>
+                    <div style="flex:1">
+                        <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:.25rem;flex-wrap:wrap">
+                            <span class="badge badge-unsafe">${m.threat_category || 'unknown'}</span>
+                            <span class="severity-${m.severity}" style="font-size:.78rem;font-weight:700">${(m.severity || '').toUpperCase()}</span>
+                            <span style="font-size:.75rem;color:var(--text-muted)">${new Date(m.timestamp).toLocaleString()}</span>
+                        </div>
+                        <div style="font-size:.85rem;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:500px">${m.message_text}</div>
+                    </div>
+                    <div style="font-size:.85rem;font-weight:800;color:var(--danger)">${m.risk_score || 0}/100</div>
+                </div>
+            `).join('');
+        }
+
+        // ===== HISTORY =====
+        async function fetchHistory() {
+            try {
+                const res = await fetch(`${API}/history?limit=200`);
+                const data = await res.json();
+                if (data.status === 'success') { allHistory = data.data; historyPage = 0; renderHistoryTable(); }
+            } catch (e) { console.error(e); }
+        }
+
+        function filterHistory(filter, el) {
+            document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+            el.classList.add('active');
+            historyFilter = filter; historyPage = 0;
+            renderHistoryTable();
+        }
+
+        function renderHistoryTable() {
+            let data = allHistory;
+            if (historyFilter !== 'all') {
+                data = data.filter(m => m.final_decision === historyFilter || m.threat_category === historyFilter);
+            }
+            const pageSize = 15;
+            const total = data.length;
+            const start = historyPage * pageSize;
+            const page = data.slice(start, start + pageSize);
+            document.getElementById('page-info').textContent = `Page ${historyPage + 1} of ${Math.max(1, Math.ceil(total / pageSize))}`;
+            document.getElementById('prev-btn').disabled = historyPage === 0;
+            document.getElementById('next-btn').disabled = start + pageSize >= total;
+
+            const tbody = document.getElementById('history-tbody');
+            if (!page.length) { tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--text-muted)">No records found</td></tr>'; return; }
+            tbody.innerHTML = page.map(m => {
+                const safe = m.final_decision === 'SAFE';
+                return `<tr>
+                    <td style="color:var(--text-muted);font-size:.78rem;white-space:nowrap">${new Date(m.timestamp).toLocaleString()}</td>
+                    <td style="max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${m.message_text}</td>
+                    <td><span class="badge ${safe ? 'badge-safe' : 'badge-unsafe'}">${m.final_decision}</span></td>
+                    <td><span class="badge ${m.final_decision === 'UNSAFE' ? 'badge-unsafe' : 'badge-safe'}">${m.threat_category || 'none'}</span></td>
+                <td><span class="severity-${m.severity}">${m.severity || '-'}</span></td>
+                <td style="font-weight:700;color:${m.risk_score > 70 ? 'var(--danger)' : m.risk_score > 40 ? 'var(--warning)' : 'var(--success)'}">${m.risk_score || 0}</td>
+                <td>${m.audio_path ? `<button class="btn-secondary" onclick="playAudio('${m.audio_path}')" style="padding:0.3rem 0.65rem;font-size:1rem" title="Play Voice Recording">🔊</button>` : '-'}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        function playAudio(path) {
+            // Just play the audio directly or use an audio element
+            const audio = new Audio(path);
+            audio.play().catch(e => {
+                console.error("Playback failed:", e);
+                alert("Could not play audio file. Error: " + e.message);
+            });
+        }
+        function changePage(dir) { historyPage = Math.max(0, historyPage + dir); renderHistoryTable(); }
+
+        // ===== ALERTS =====
+        async function fetchAlerts() {
+            try {
+                const res = await fetch(`${API}/alerts?limit=30`);
+                const data = await res.json();
+                const container = document.getElementById('alerts-container');
+                if (!data.data?.length) { container.innerHTML = '<div style="text-align:center;padding:4rem;color:var(--text-muted)">✅ No active alerts</div>'; return; }
+                container.innerHTML = data.data.map(a => `
+                    <div class="alert-card ${a.severity || 'medium'}">
+                        <div style="flex:1">
+                            <div style="font-size:.72rem;color:var(--text-muted);text-transform:uppercase;font-weight:700;margin-bottom:.3rem">${a.alert_type?.toUpperCase()} Alert · ${new Date(a.timestamp).toLocaleString()}</div>
+                            <div style="font-weight:700;font-size:1rem;margin-bottom:.4rem">Recipient: ${a.recipient_name}</div>
+                            <div style="background:rgba(0,0,0,.3);padding:.65rem 1rem;border-radius:.75rem;font-size:.82rem;color:var(--text-muted);font-family:monospace">"${a.message_text}"</div>
+                        </div>
+                        <div style="margin-left:1.5rem;flex-shrink:0">
+                            ${a.status !== 'acknowledged'
+                        ? `<button class="btn-primary" style="padding:.55rem 1rem;font-size:.82rem" onclick="acknowledge(${a.id})">✓ Acknowledge</button>`
+                        : '<span class="badge badge-safe">Handled</span>'}
+                        </div>
+                    </div>
+                `).join('');
+            } catch (e) { console.error(e); }
+        }
+
+        async function acknowledge(id) {
+            await fetch(`${API}/acknowledge`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ alert_id: id }) });
+            fetchAlerts(); fetchAll();
+        }
+
+        // ===== QUARANTINE =====
+        async function fetchQuarantine() {
+            try {
+                const res = await fetch(`${API}/history?limit=100`);
+                const data = await res.json();
+                const unsafe = (data.data || []).filter(m => m.final_decision === 'UNSAFE');
+                const el = document.getElementById('quarantine-list');
+                if (!unsafe.length) { el.innerHTML = '<div style="text-align:center;padding:3rem;color:var(--text-muted)">✅ No messages in quarantine</div>'; return; }
+                el.innerHTML = unsafe.slice(0, 20).map(m => `
+                    <div class="quarantine-item">
+                        <div style="display:flex;justify-content:space-between;align-items:start;gap:1rem;flex-wrap:wrap">
+                            <div style="flex:1">
+                                <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.5rem">
+                                    <span class="badge badge-unsafe">${m.threat_category || 'unknown'}</span>
+                                    <span class="badge badge-warning">${(m.severity || '').toUpperCase()}</span>
+                                    <span style="font-size:.72rem;color:var(--text-muted)">${new Date(m.timestamp).toLocaleString()}</span>
+                                </div>
+                                <div style="font-size:.88rem;line-height:1.5">${m.message_text}</div>
+                            </div>
+                            <div style="font-size:1.25rem;font-weight:900;color:var(--danger);flex-shrink:0">${m.risk_score || 0}/100</div>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (e) { console.error(e); }
+        }
+
+        function clearQuarantine() { if (confirm('Clear quarantine view? (Records remain in database)')) document.getElementById('quarantine-list').innerHTML = '<div style="text-align:center;padding:3rem;color:var(--text-muted)">✅ Quarantine cleared</div>'; }
+
+        // ===== PROFILES =====
+        function renderProfiles() {
+            const grid = document.getElementById('profiles-grid');
+            const addCard = `<div class="profile-card" onclick="showAddProfile()"><div class="profile-avatar" style="background:rgba(255,255,255,.06);box-shadow:none">➕</div><div style="font-weight:700;font-size:.95rem">Add Profile</div><div style="font-size:.78rem;color:var(--text-muted);margin-top:.25rem">Monitor a new child</div></div>`;
+            grid.innerHTML = profiles.map((p, i) => `
+                <div class="profile-card">
+                    <div style="display:flex;justify-content:space-between;align-items:start">
+                        <div class="profile-avatar">${p.avatar}</div>
+                        <button onclick="deleteProfile(${i})" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:.9rem">✕</button>
+                    </div>
+                    <div style="font-weight:700;font-size:1rem;margin-bottom:.2rem">${p.name}</div>
+                    <div style="font-size:.78rem;color:var(--text-muted)">Age ${p.age} · Protected</div>
+                    <div style="margin-top:.75rem"><span class="badge badge-safe">● Active</span></div>
+                </div>
+            `).join('') + addCard;
+
+            const statsEl = document.getElementById('profile-stats');
+            statsEl.innerHTML = profiles.length
+                ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1rem">${profiles.map(p => `<div style="background:rgba(99,102,241,.06);border:1px solid rgba(99,102,241,.15);border-radius:1rem;padding:1rem;text-align:center"><div style="font-size:1.5rem">${p.avatar}</div><div style="font-weight:700;margin-top:.5rem">${p.name}</div><div style="font-size:.75rem;color:var(--success);margin-top:.25rem">● Monitoring Active</div></div>`).join('')}</div>`
+                : '<p style="color:var(--text-muted)">No child profiles yet. Add one above.</p>';
+        }
+
+        function showAddProfile() { document.getElementById('profileModal').style.display = 'flex'; }
+        function closeModal() { document.getElementById('profileModal').style.display = 'none'; }
+        function selectAvatar(el, emoji) {
+            document.querySelectorAll('#profileModal .filter-chip').forEach(c => c.classList.remove('active'));
+            el.classList.add('active'); selectedAvatar = emoji;
+        }
+
+        function saveProfile() {
+            const name = document.getElementById('child-name').value.trim();
+            const age = document.getElementById('child-age').value;
+            if (!name) { alert('Please enter a name.'); return; }
+            profiles.push({ name, age: age || '?', avatar: selectedAvatar });
+            localStorage.setItem('sg_profiles', JSON.stringify(profiles));
+            closeModal(); renderProfiles();
+            document.getElementById('child-name').value = '';
+            document.getElementById('child-age').value = '';
+        }
+
+        function deleteProfile(i) {
+            if (confirm('Remove this profile?')) {
+                profiles.splice(i, 1);
+                localStorage.setItem('sg_profiles', JSON.stringify(profiles));
+                renderProfiles();
+            }
+        }
+
+        // ===== SETTINGS =====
+        async function fetchConfig() {
+            try {
+                const res = await fetch(`${API}/config`);
+                const data = await res.json();
+                if (data.data?.parents?.[0]) {
+                    document.getElementById('parent-email').value = data.data.parents[0].email || '';
+                    document.getElementById('parent-phone').value = data.data.parents[0].phone || '';
+                    document.getElementById('parent-name').value = data.data.parents[0].name || '';
+                }
+                document.getElementById('threshold').value = data.data?.alert_settings?.min_risk_score || 50;
+                document.getElementById('threshold-val').textContent = document.getElementById('threshold').value;
+                document.getElementById('throttle').value = data.data?.alert_settings?.alert_throttle_minutes || 5;
+
+                const emailCfg = data.data?.email;
+                const emailStatus = document.getElementById('email-status');
+                emailStatus.textContent = (emailCfg?.sender_email && emailCfg.sender_email !== 'placeholder@example.com') ? '● Configured' : '○ Not configured';
+                emailStatus.style.color = (emailCfg?.sender_email && emailCfg.sender_email !== 'placeholder@example.com') ? 'var(--success)' : 'var(--warning)';
+            } catch (e) { console.error(e); }
+        }
+
+        async function saveSettings() {
+            const email = document.getElementById('parent-email').value;
+            const phone = document.getElementById('parent-phone').value;
+            const name = document.getElementById('parent-name').value || 'Guardian';
+            const threshold = parseInt(document.getElementById('threshold').value);
+            const throttle = parseInt(document.getElementById('throttle').value);
+            try {
+                const res = await fetch(`${API}/config`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ parents: [{ name, email, phone }], alert_settings: { min_risk_score: threshold, alert_throttle_minutes: throttle } })
+                });
+                if (res.ok) { alert('✅ Settings saved successfully!'); }
+            } catch (e) { alert('Failed to save settings.'); }
+        }
+
+        async function triggerTestAlert() {
+            try {
+                const res = await fetch(`${API}/test-alert`, { method: 'POST' });
+                const data = await res.json();
+                alert(data.status === 'success' ? '✅ Test alert sent! Check your email.' : `❌ ${data.message}`);
+            } catch (e) { alert('Server connection failed.'); }
+        }
+
+        // ===== EXPORT =====
+        async function exportReport() {
+            try {
+                const res = await fetch(`${API}/history?limit=1000`);
+                const data = await res.json();
+                if (data.status !== 'success') return;
+                const rows = data.data;
+                const csv = ['ID,Timestamp,Message,Decision,AI Prediction,Confidence,Severity,Category,Risk Score',
+                    ...rows.map(r => [r.id, `"${r.timestamp}"`, `"${(r.message_text || '').replace(/"/g, '""')}"`, r.final_decision, r.ai_prediction, r.ai_confidence, r.severity, r.threat_category, r.risk_score].join(','))
+                ].join('\n');
+                const blob = new Blob([csv], { type: 'text/csv' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = `safetyguard_report_${new Date().toISOString().split('T')[0]}.csv`;
+                a.click();
+            } catch (e) { alert('Export failed.'); }
+        }
+
+        // ===== INITIAL LOAD =====
+        fetchAll();
+    </script>
+</body>
+
+</html>

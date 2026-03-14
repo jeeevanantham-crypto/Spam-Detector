@@ -1,0 +1,68 @@
+{
+        "deploymentMode":"helm",
+        "allowWorkerOnMaster": false,
+        "masterNodes": [
+           {
+                 "hostname": "master2.test.com",
+                 "user": "root",
+                 "password": "myPassword1",
+                 "deviceType": "overlay2",
+                 "thinpoolDevice": "",
+                 "directlvmDevice":"",           
+                 "flannelIface": "",
+                 "skipResourceCheck": true,
+                 "skipWarning": true
+           },
+           {
+                 "hostname": "master3.test.com",
+                 "user": "root",
+                 "password": "myPassword2",
+                 "deviceType": "",
+                 "thinpoolDevice": "",
+                 "directlvmDevice":"",           
+                 "flannelIface": "",
+                 "skipResourceCheck": true,
+                 "skipWarning": true
+                }
+        ],
+        "workerNodes": [
+                 {
+                 "hostname": "worker1.test.com",
+                 "user": "root",
+                 "password": "myPassword2",
+                 "deviceType": "",
+                 "thinpoolDevice": "",
+                 "directlvmDevice":"",           
+                 "flannelIface": "",
+                 "skipResourceCheck": true,
+                 "skipWarning": true
+                },
+               {
+                 "hostname": "worker2.test.com",
+                 "user": "root",
+                 "password": "myPassword2",
+                 "deviceType": "",
+                 "thinpoolDevice": "",
+                 "directlvmDevice":"",           
+                 "flannelIface": "",
+                 "skipResourceCheck": true,
+                 "skipWarning": true
+                }
+        ],
+        "licenseAgreement": {
+                "eula": true,
+                "callHome": false
+        },
+        "connection": {
+          "externalHostname": "myhost.mycompany.com"
+       
+        },
+        "volumes": [
+                {
+                        "type": "NFS",
+                        "name": "itom-logging-vol",
+                        "host": "myhost.mycompany.com",
+                        "path": "/var/vols/itom/itom-logging-vol"
+                }
+        ]
+}

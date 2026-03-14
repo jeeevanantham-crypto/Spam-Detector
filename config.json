@@ -1,0 +1,63 @@
+{
+    "email": {
+        "sender_email": "sujikiru2006@gmail.com",
+        "sender_password": "uofs xgwc pgmv gsnk",
+        "smtp_server": "smtp.gmail.com",
+        "smtp_port": 587
+    },
+    "parents": [
+        {
+            "name": "PARENT (owner)",
+            "email": "sujikiru2006@gmail.com",
+            "phone": "9025297394",
+            "alert_preferences": {
+                "email": true,
+                "sms": true,
+                "min_severity": "low"
+            }
+        }
+    ],
+    "child": {
+        "name": "Child Name",
+        "age": 10
+    },
+    "alert_settings": {
+        "auto_alert_on_unsafe": true,
+        "alert_throttle_minutes": 5,
+        "severity_thresholds": {
+            "low": 60,
+            "medium": 75,
+            "high": 85,
+            "critical": 95
+        },
+        "min_risk_score": 59
+    },
+    "threat_categories": {
+        "scam": [
+            "prize",
+            "won",
+            "otp",
+            "verify",
+            "account",
+            "suspended"
+        ],
+        "inappropriate": [
+            "drugs",
+            "alcohol",
+            "violence"
+        ],
+        "bullying": [
+            "hate",
+            "stupid",
+            "ugly",
+            "loser"
+        ],
+        "grooming": [
+            "secret",
+            "don't tell",
+            "meet",
+            "alone"
+        ]
+    },
+    "dashboard_url": "http://127.0.0.1:5000/dashboard"
+}
